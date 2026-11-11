@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="../../EngineTools/AssetManger/AssetManger.vcxproj" Id="b6db2f25-0900-4843-8778-9fac29fb2411" />
+  <Project Path="2dGameEngine/2dGameEngine.vcxproj" Id="f3e5ba30-d9da-452a-93c5-5981ad4931dc" />
+</Solution>
