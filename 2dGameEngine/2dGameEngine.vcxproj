@@ -72,6 +72,10 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>false</LinkIncremental>
+    <IncludePath>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <IncludePath>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -113,8 +117,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp23</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Dev\c++\Projects\EngineTools\AssetManger\File;C:\Dev\c++\libarys\graphics\glad\include;C:\VulkanSDK\1.4.357.0\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalIncludeDirectories>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine\Platform;C:\Dev\c++\Projects\EngineTools\AssetManger\File;C:\Dev\c++\libarys\graphics\glad\include;C:\VulkanSDK\1.4.357.0\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -134,8 +138,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp23</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Dev\c++\Projects\EngineTools\AssetManger\File;C:\Dev\c++\libarys\graphics\glad\include;C:\VulkanSDK\1.4.357.0\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalIncludeDirectories>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine\Platform;C:\Dev\c++\Projects\EngineTools\AssetManger\File;C:\Dev\c++\libarys\graphics\glad\include;C:\VulkanSDK\1.4.357.0\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -150,27 +154,33 @@
   <ItemGroup>
     <ClCompile Include="..\..\..\..\libarys\graphics\glad\src\glad.c" />
     <ClCompile Include="Engine\Engine.cpp" />
-    <ClCompile Include="Engine\Renderer\GpuResources\Buffer\Buffer.cpp" />
-    <ClCompile Include="Engine\Renderer\GpuResources\Shader\Shader.cpp" />
-    <ClCompile Include="Main.cpp" />
-    <ClCompile Include="Engine\Platform\ConfigSetup.cpp" />
     <ClCompile Include="Engine\Platform\Context.cpp" />
     <ClCompile Include="Engine\Platform\Window.cpp" />
-    <ClCompile Include="Engine\Renderer\GfxDevice.cpp" />
+    <ClCompile Include="Engine\Renderer\GpuResources\Buffer\Buffer.cpp" />
+    <ClCompile Include="Engine\Renderer\GpuResources\Shader\Shader.cpp" />
+    <ClCompile Include="Engine\Renderer\GpuResources\Texture\Texture.cpp" />
+    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Engine\Platform\ConfigSetup.cpp" />
+    <ClCompile Include="Engine\Renderer\Device\GfxDevice.cpp">
+      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Event\InputEvent.h" />
+    <ClInclude Include="Engine\Platform\Context.h" />
+    <ClInclude Include="Engine\Platform\Window.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\Buffer\Buffer.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\Buffer\BufferDesc.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\ResourceHandles.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\Shader\Shader.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\Shader\ShaderDesc.h" />
+    <ClInclude Include="Engine\Renderer\GpuResources\Texture\Texture.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\VertexAtribute\Vertexdesc.h" />
     <ClInclude Include="Engine\Platform\ConfigSetup.h" />
-    <ClInclude Include="Engine\Platform\Context.h" />
     <ClInclude Include="Engine\Engine.h" />
-    <ClInclude Include="Engine\Platform\Window.h" />
-    <ClInclude Include="Engine\Renderer\GfxDevice.h" />
-    <ClInclude Include="Engine\Renderer\Viewport\Viewport.h" />
+    <ClInclude Include="Engine\Renderer\Device\GfxDevice.h" />
+    <ClInclude Include="Engine\Renderer\Device\Viewport\Viewport.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\..\..\..\VulkanSDK\1.4.357.0\Bin\SDL3d.dll" />

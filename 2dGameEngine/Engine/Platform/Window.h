@@ -2,19 +2,23 @@
 #include <string>
 #include <memory> 
 #include "ConfigSetup.h"
+#include<SDL3/Sdl.h>
+#include<iostream>
 
-struct SDL_Window;
-using winptr = std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)>;
+using winptr = SDL_Window*;
 
 
 class Window {
 
  public:
-  Window() : m_window(nullptr, &SDL_DestroyWindow) {};
-   bool Create(const WindowConfig& config);
-   SDL_Window* Get() const { return m_window.get(); }
+ 
+  ~Window() { shutdown(); }
+   bool Create();
+  SDL_Window* Get() const { return m_window; }
 
   private:
-    winptr m_window;
-
+  winptr m_window{nullptr};
+   void shutdown() {
+      std::cout << "Window Destroyed"; SDL_DestroyWindow(m_window);
+   };
 };

@@ -4,10 +4,8 @@
 
 class Context {
  public:
-  Context() = default;
   ~Context() { shutdown(); }
-
-  void start(const AppConfig& config);
+  void start();
   void shutdown();
   std::string getAppName() const { return appName; }
 
