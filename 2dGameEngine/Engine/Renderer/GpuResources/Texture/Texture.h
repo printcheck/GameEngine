@@ -24,7 +24,7 @@ struct TextureDesc {
   uint32_t depth;
 
   uint32_t mipLevels;
-  uint32_t arrayLayers;
+ 
   TextureFormat format;
 
    TextureUsage usage;  
@@ -51,22 +51,23 @@ class Texture {
  public:
   static std::optional<Texture> Create(const TextureDesc& desc,
                         const TextureSource* src = nullptr);
-  Texture() = default; 
-  Texture(Texture&&) noexcept;  // steals the id, zeroes the source
-  Texture& operator=(Texture&&) noexcept;
-  Texture(const Texture&) = delete;
-  Texture& operator=(const Texture&) = delete;
-  ~Texture();  // glDeleteTextures if id != 0
+ 
 
-  uint32_t id;
+  uint32_t id() const  { return m_id; }
   TextureDesc desc() const { return m_desc; }
-
-  void Upload(const TextureSource& src, uint32_t x = 0, uint32_t y = 0,
-              uint32_t level = 0);
+  void Upload(const TextureSource& src, uint32_t x = 0, uint32_t y = 0, uint32_t level = 0);
   void GenerateMips();
 
  private:
   void Reset();
      TextureDesc m_desc;
   uint32_t m_id;
+
+ public:
+  Texture() = default;
+  Texture(Texture&&) noexcept; 
+  Texture& operator=(Texture&&) noexcept;
+  Texture(const Texture&) = delete;
+  Texture& operator=(const Texture&) = delete;
+  ~Texture(); 
 };

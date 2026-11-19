@@ -5,7 +5,27 @@
 #include <iostream>
 
 #include <SDL3/sdl.h>
-                  
+ 
+static int g_failures = 0;
+#define CHECK(cond)                                                        \
+  do {                                                                     \
+    if (!(cond)) {                                                         \
+      std::fprintf(stderr, "FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); \
+      ++g_failures;                                                        \
+    }                                                                      \
+  } while (0)
+
+
+
+
+static void APIENTRY GlDebugCallback(GLenum, GLenum, GLuint, GLenum severity,
+                                     GLsizei length, const GLchar* message,
+                                     const void*) {
+  if (severity == GL_DEBUG_SEVERITY_NOTIFICATION) return;
+  std::fprintf(stderr, "GL: %.*s\n", static_cast<int>(length), message);
+}
+
+
   
 bool GfxDevice::Create() {
 

@@ -72,10 +72,14 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>false</LinkIncremental>
-    <IncludePath>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;$(IncludePath)</IncludePath>
+    <IncludePath>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\;C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;$(IncludePath)</IncludePath>
+    <RunCodeAnalysis>true</RunCodeAnalysis>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IncludePath>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;$(IncludePath)</IncludePath>
+    <IncludePath>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\;C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;$(IncludePath)</IncludePath>
+    <RunCodeAnalysis>true</RunCodeAnalysis>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -117,13 +121,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard>stdcpp23</LanguageStandard>
       <AdditionalIncludeDirectories>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine\Platform;C:\Dev\c++\Projects\EngineTools\AssetManger\File;C:\Dev\c++\libarys\graphics\glad\include;C:\VulkanSDK\1.4.357.0\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalUsingDirectories>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Core;%(AdditionalUsingDirectories)</AdditionalUsingDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Dev\c++\libarys\graphics\glad\src;C:\VulkanSDK\1.4.357.0\Bin;C:\VulkanSDK\1.4.357.0\Lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>C:\VulkanSDK\1.4.357.0\Bin;C:\VulkanSDK\1.4.357.0\Lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>SDL3d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
@@ -138,8 +143,9 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard>stdcpp23</LanguageStandard>
       <AdditionalIncludeDirectories>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine\Platform;C:\Dev\c++\Projects\EngineTools\AssetManger\File;C:\Dev\c++\libarys\graphics\glad\include;C:\VulkanSDK\1.4.357.0\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalUsingDirectories>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Core;%(AdditionalUsingDirectories)</AdditionalUsingDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -153,10 +159,13 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\..\libarys\graphics\glad\src\glad.c" />
+    <ClCompile Include="Core\Math.cpp" />
     <ClCompile Include="Engine\Engine.cpp" />
     <ClCompile Include="Engine\Platform\Context.cpp" />
     <ClCompile Include="Engine\Platform\Window.cpp" />
     <ClCompile Include="Engine\Renderer\GpuResources\Buffer\Buffer.cpp" />
+    <ClCompile Include="Engine\Camera\camera3d\Camera3D.cpp" />
+    <ClCompile Include="Engine\Renderer\GpuResources\Camera\CameraUniform.h" />
     <ClCompile Include="Engine\Renderer\GpuResources\Shader\Shader.cpp" />
     <ClCompile Include="Engine\Renderer\GpuResources\Texture\Texture.cpp" />
     <ClCompile Include="Main.cpp" />
@@ -167,11 +176,15 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Core\Math.hpp" />
+    <ClInclude Include="Engine\Camera\camera3d\camera3dcontroller.h" />
     <ClInclude Include="Engine\Event\InputEvent.h" />
     <ClInclude Include="Engine\Platform\Context.h" />
     <ClInclude Include="Engine\Platform\Window.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\Buffer\Buffer.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\Buffer\BufferDesc.h" />
+    <ClInclude Include="Engine\Camera\Camera2D.h" />
+    <ClInclude Include="Engine\Camera\camera3d\Camera3D.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\ResourceHandles.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\Shader\Shader.h" />
     <ClInclude Include="Engine\Renderer\GpuResources\Shader\ShaderDesc.h" />
@@ -181,6 +194,7 @@
     <ClInclude Include="Engine\Engine.h" />
     <ClInclude Include="Engine\Renderer\Device\GfxDevice.h" />
     <ClInclude Include="Engine\Renderer\Device\Viewport\Viewport.h" />
+    <ClInclude Include="Engine\Scene\Transform.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\..\..\..\VulkanSDK\1.4.357.0\Bin\SDL3d.dll" />

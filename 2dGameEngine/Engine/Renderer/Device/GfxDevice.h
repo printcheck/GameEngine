@@ -13,6 +13,7 @@ class GfxDevice {
    void EndFrame();
    void Resize(int width, int height);
    BackendType& GetBackendType() const { return *m_backendType; }
+ 
  private:
    BackendType* m_backendType{nullptr};
    SDL_GLContext m_context{};
@@ -20,5 +21,4 @@ class GfxDevice {
    SDL_Window* m_window{};
    Viewport m_viewport{.width{800}, .height{600}};
    };
-
 		   

@@ -79,7 +79,7 @@ static inline uint32_t MaxMipLevels(uint32_t w, uint32_t h, uint32_t d) {
 
 std::optional<Texture> Texture::Create(const TextureDesc& desc,
                                        const TextureSource* src) {
- 
+  std::printf("Creating Texture\n");
   if (desc.width == 0 || desc.height == 0 || desc.depth == 0) {
     std::fprintf(stderr, "Texture::Create: zero-sized dimension\n");
     return std::nullopt;
@@ -102,12 +102,13 @@ std::optional<Texture> Texture::Create(const TextureDesc& desc,
       std::fprintf(stderr, "Texture::Create: source has null data\n");
       return std::nullopt;
     }
+  }
     if (IsDepthFormat(desc.format)) {
       std::fprintf(stderr,
                    "Texture::Create: depth formats cannot be uploaded\n");
       return std::nullopt;
     }
-  }
+  
 
   // Clamp mip count to [1, full chain].
   const uint32_t maxLevels =
@@ -121,20 +122,20 @@ std::optional<Texture> Texture::Create(const TextureDesc& desc,
  GLenum target =   is3D ? GL_TEXTURE_3D : GL_TEXTURE_2D;
 
   // --- 1. Create the name (DSA binds the target at creation time) ---------
-  glCreateTextures(target,1,&T.id);
-  if (T.id == 0) {
+  glCreateTextures(target,1,&T.m_id);
+  if (T.m_id == 0) {
     std::fprintf(stderr, "Texture::Create: glCreateTextures failed\n");
     return std::nullopt;
   }
 
   // --- 2. Allocate immutable storage --------------------------------------
   if (is3D) {
-    glTextureStorage3D(T.id, static_cast<GLsizei>(levels), internalFormat,
+    glTextureStorage3D(T.m_id, static_cast<GLsizei>(levels), internalFormat,
                        static_cast<GLsizei>(desc.width),
                        static_cast<GLsizei>(desc.height),
                        static_cast<GLsizei>(desc.depth));
   } else {
-    glTextureStorage2D(T.id, static_cast<GLsizei>(levels), internalFormat,
+    glTextureStorage2D(T.m_id, static_cast<GLsizei>(levels), internalFormat,
                        static_cast<GLsizei>(desc.width),
                        static_cast<GLsizei>(desc.height));
   }
@@ -151,12 +152,12 @@ std::optional<Texture> Texture::Create(const TextureDesc& desc,
     const GLenum upType = ToGlUploadType(desc.format);
 
     if (is3D) {
-      glTextureSubImage3D(T.id, 0, 0, 0, 0, static_cast<GLsizei>(desc.width),
+      glTextureSubImage3D(T.m_id, 0, 0, 0, 0, static_cast<GLsizei>(desc.width),
                           static_cast<GLsizei>(desc.height),
                           static_cast<GLsizei>(desc.depth), upFormat, upType,
                           src->data);
     } else {
-      glTextureSubImage2D(T.id, 0, 0, 0, static_cast<GLsizei>(desc.width),
+      glTextureSubImage2D(T.m_id, 0, 0, 0, static_cast<GLsizei>(desc.width),
                           static_cast<GLsizei>(desc.height), upFormat, upType,
                           src->data);
     }
@@ -175,22 +176,22 @@ std::optional<Texture> Texture::Create(const TextureDesc& desc,
     minFilter = GL_LINEAR_MIPMAP_LINEAR;
   }
 
-  glTextureParameteri(T.id, GL_TEXTURE_MIN_FILTER, minFilter);
-  glTextureParameteri(T.id, GL_TEXTURE_MAG_FILTER, magFilter);
-  glTextureParameteri(T.id, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-  glTextureParameteri(T.id, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  glTextureParameteri(T.m_id, GL_TEXTURE_MIN_FILTER, minFilter);
+  glTextureParameteri(T.m_id, GL_TEXTURE_MAG_FILTER, magFilter);
+  glTextureParameteri(T.m_id, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  glTextureParameteri(T.m_id, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
   if (is3D) {
-    glTextureParameteri(T.id, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(T.m_id, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
   }
 
   // Only generate mips if there is data to downsample.
   if (levels > 1 && src != nullptr) {
-    glGenerateTextureMipmap(T.id);
+    glGenerateTextureMipmap(T.m_id);
   } else if (levels > 1) {
     // Storage has mips but they are empty (e.g. render target). Restrict
     // sampling to level 0 so the texture stays complete.
     minFilter = magFilter;
-    glTextureParameteri(T.id, GL_TEXTURE_MIN_FILTER, minFilter);
+    glTextureParameteri(T.m_id, GL_TEXTURE_MIN_FILTER, minFilter);
   }
 
   if (glGetError() != GL_NO_ERROR) {
@@ -204,20 +205,20 @@ std::optional<Texture> Texture::Create(const TextureDesc& desc,
 Texture::~Texture() { Reset(); }
 
 Texture::Texture(Texture&& other) noexcept
-    : id(std::exchange(other.id, 0)),m_desc(other.m_desc) {}
+    : m_id(std::exchange(other.m_id, 0)),m_desc(other.m_desc) {}
 
 Texture& Texture::operator=(Texture&& other) noexcept {
   if (this != &other) {
     Reset();
-    id = std::exchange(other.id, 0);
+    m_id = std::exchange(other.m_id, 0);
     m_desc = other.m_desc;
   }
   return *this;
 }
 
 void Texture::Reset() {
-  if (this->id != 0) {
-    glDeleteTextures(1, &id);
-    id = 0;
+  if (this->m_id != 0) {
+    glDeleteTextures(1, &m_id);
+    m_id = 0;
   }
 }
