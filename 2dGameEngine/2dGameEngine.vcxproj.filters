@@ -51,9 +51,6 @@
     <ClCompile Include="Engine\Camera\camera3d\Camera3D.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Renderer\GpuResources\Camera\CameraUniform.h">
-      <Filter>Header Files</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Platform\ConfigSetup.h">
@@ -111,6 +108,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Scene\Transform.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Renderer\GpuResources\Camera\CameraUniform.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

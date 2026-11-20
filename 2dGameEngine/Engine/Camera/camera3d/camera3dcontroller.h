@@ -4,7 +4,6 @@
 class CameraController {
  public:
   explicit CameraController(Camera3D& cam);
-
   void OnMouseMotion(float xrel, float yrel);
   void Update(const bool* keys, float dt);
 
@@ -16,7 +15,6 @@ class CameraController {
   float speed{0.0f};
 
   float rotationspeed{0.0};
-
   const float m_maxacell{1.0};
   const float m_maxspeed{10.0f};
   Camera3D& m_cam;

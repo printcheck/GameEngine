@@ -6,7 +6,7 @@
 // Keys:  N = toggle NEAREST / LINEAR magnification,  Esc = quit.
 
 #include <SDL3/SDL.h>
-#include <glad/glad.h>  // glad1; for glad2 see the comment in InitGL()
+#include <glad/glad.h> 
 
 #include <cstdio>
 #include <cstdlib>
@@ -16,29 +16,25 @@
 
 #include "../2dGameEngine/Engine/Renderer/GpuResources/Texture/Texture.h"
 
-// ---------------------------------------------------------------------------
-// Tiny test macro (assert() vanishes in release builds, this doesn't)
-// ---------------------------------------------------------------------------
-static int g_failures = 0;
-#define CHECK(cond)                                                        \
-  do {                                                                     \
-    if (!(cond)) {                                                         \
-      std::fprintf(stderr, "FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); \
-      ++g_failures;                                                        \
-    }                                                                      \
-  } while (0)
 
+
+#include"Engine/Engine.h"
+ static Engine ENG;
+
+int main() { ENG.start();
+  ENG.update();
+  return 0;
+   }
+
+
+
+
+  /*
 // ---------------------------------------------------------------------------
 // GL debug output: far more useful than polling glGetError.
 // Because of GL_DEBUG_OUTPUT_SYNCHRONOUS, a breakpoint in here has the
 // offending gl* call on the stack.
 // ---------------------------------------------------------------------------
-static void APIENTRY GlDebugCallback(GLenum, GLenum, GLuint, GLenum severity,
-                                     GLsizei length, const GLchar* message,
-                                     const void*) {
-  if (severity == GL_DEBUG_SEVERITY_NOTIFICATION) return;
-  std::fprintf(stderr, "GL: %.*s\n", static_cast<int>(length), message);
-}
 
 // ---------------------------------------------------------------------------
 // Shaders
@@ -353,4 +349,4 @@ SDL_GL_SwapWindow(window);
   SDL_DestroyWindow(window);
   SDL_Quit();
   return g_failures == 0 ? 0 : 2;
-}
+}      */

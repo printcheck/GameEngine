@@ -165,7 +165,7 @@
     <ClCompile Include="Engine\Platform\Window.cpp" />
     <ClCompile Include="Engine\Renderer\GpuResources\Buffer\Buffer.cpp" />
     <ClCompile Include="Engine\Camera\camera3d\Camera3D.cpp" />
-    <ClCompile Include="Engine\Renderer\GpuResources\Camera\CameraUniform.h" />
+    <ClInclude Include="Engine\Renderer\GpuResources\Camera\CameraUniform.h" />
     <ClCompile Include="Engine\Renderer\GpuResources\Shader\Shader.cpp" />
     <ClCompile Include="Engine\Renderer\GpuResources\Texture\Texture.cpp" />
     <ClCompile Include="Main.cpp" />

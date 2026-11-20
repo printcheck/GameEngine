@@ -228,8 +228,9 @@ Do these in order. Each step has a "done when" so you know to move on.
 | 5 | `LocalMat` | Transforming a point `p` gives `position + R * (scale * p)` |
 | 6 | `Forward`, `Right`, `Up` | Orthonormality tests pass, including with non-uniform scale |
 | 7 | Cross-check against `glm::eulerAngle*` | Matrices match within epsilon for a spread of random angles |
-| 8 | Use it | Model matrix feeds the renderer; a camera built from it uses `lookAt(pos, pos + Forward, WorldUp)` |
-| 9 | Later | Dirty flag, parent/child `WorldMat`, quaternion storage |
+| 8 | Use it | Model matrix feeds the renderer; a camera built from it uses `lookAt(pos, pos + Forward(t), Up(t))` (not `WorldUp`, which ignores roll and degenerates at pitch +/-90 degrees; see Section 10.6) |
+| 9 | Controller | `ApplyController` passes the Section 10.8 tests and the camera moves and looks correctly |
+| 10 | Later | Dirty flag, parent/child `WorldMat`, quaternion storage |
 
 ---
 
@@ -266,3 +267,144 @@ At pitch of +/-90 degrees, yaw and roll turn about the same axis and you lose a 
 - **Dunn and Parberry, *3D Math Primer for Graphics and Game Development***: Euler angles, gimbal lock, converting between representations.
 - **Akenine-Moller, Haines, Hoffman, *Real-Time Rendering***, the "Transforms" chapter: the standard reference for model/view/projection composition and normal matrices.
 - **Jason Gregory, *Game Engine Architecture***, the math section: how production engines structure transforms.
+
+---
+
+## 10. Controller: driving a Transform from input
+
+### 10.1 Who owns what
+
+The Camera owns a `Transform`. The controller does **not** own a second one: it receives a `Transform&` and changes it. Camera-specific calculations are separate free functions that sit on top of the Transform functions.
+
+```
+Input (SDL events, keyboard state)
+   |
+   v
+ControllerInput  ->  ApplyController(Transform&, input, settings, dt)
+                                   |
+                                   v
+                     Transform  (owned by the Camera)
+                                   |
+        Transform layer:  Rotation, Forward, Right, Up, LocalMat
+                                   |
+        Camera layer:     ViewMat, ProjMat, and any camera-only maths you add
+```
+
+Rule for the camera layer: **call the Transform functions, don't re-derive them.** If `ViewMat` works out its own forward vector, you now have two places that decide which way forward is, and they will drift apart.
+
+Pros and cons of the controller taking `Transform&` instead of `Camera&`:
+
+| | Takes `Transform&` | Takes `Camera&` |
+|---|---|---|
+| Reusable on other entities (debug cam, player, light) | Yes | No |
+| Knows about projection, FOV, etc. | No (good) | Yes (unneeded coupling) |
+| Camera-specific behaviour | Camera layer handles it | Controller handles it |
+
+### 10.2 How each field takes a change
+
+| Field | How it combines | Why |
+|---|---|---|
+| `position` | `+=`, after rotating the move into world space | "Forward" depends on where you face: use `Right(t)`, `Forward(t)`, `Up(t)` |
+| `rotation` yaw, pitch | `+=` on the angles | In `R = Ryaw * Rpitch * Rroll`, yaw is outermost, so adding to it turns about Up exactly. Pitch turns about Right in yaw's frame, which is what a first-person camera wants |
+| `rotation` roll | Leave at 0 | First-person cameras don't roll |
+| `scale` | Not touched | Cameras ignore scale; never build a view from `LocalMat` |
+
+Two whole `Transform`s can't be added field by field. Rotations combine by matrix multiplication, and Euler vectors don't add because order matters. Composing transforms (a camera riding on a player) is `parent.LocalMat() * child.LocalMat()`, which belongs to the later `WorldMat` step.
+
+### 10.3 Prototypes
+
+`ControllerInput` is the per-frame "delta transform".
+
+```cpp
+struct ControllerInput {
+    Eng::vec3 move{0.0f};   // x = right, y = forward, z = up, each in [-1, 1]
+    float lookX = 0.0f;     // mouse movement this frame, in pixels
+    float lookY = 0.0f;
+};
+
+struct ControllerSettings {
+    float moveSpeed   = 5.0f;      // world units per second
+    float sensitivity = 0.0025f;   // radians per pixel
+    float maxPitch    = glm::radians(89.0f);
+};
+
+void ApplyController(Transform& t, const ControllerInput& in,
+                     const ControllerSettings& s, float dt);
+```
+
+### 10.4 What `ApplyController` does, in order
+
+1. **Look first.**
+   - `yaw -= lookX * sensitivity`: mouse right should turn you right, and +yaw turns left.
+   - `pitch -= lookY * sensitivity`: SDL's y grows downward, so mouse-up looks up.
+   - Clamp pitch to +/- `maxPitch`.
+   - **Do not multiply by `dt`.** A mouse delta is already a distance moved; scaling it makes look speed depend on frame rate.
+2. **Then move.**
+   - `wish = Right(t)*move.x + Forward(t)*move.y + Up(t)*move.z`
+   - If `length(wish) > 0`, normalise it. Otherwise diagonals are about 41% faster.
+   - `position += wish * moveSpeed * dt`
+
+Look before move, so movement uses this frame's orientation. Because `Forward/Right/Up` are recomputed on demand (Section 4.2), they are never stale. With a cached matrix you'd have to mark it dirty after changing yaw.
+
+### 10.5 Free-fly or walking
+
+`Forward(t)` includes pitch, so looking up and pressing W climbs.
+
+| | Free-fly | Walking |
+|---|---|---|
+| Move direction | `Forward(t)` as is | `Forward(t)` with z zeroed, then normalised |
+| Vertical movement | Along camera up | From world up (+Z) only |
+| Catch | None | Zeroing z fails at pitch near 90 degrees, which the clamp already prevents |
+
+### 10.6 Camera-layer calculations (the view matrix)
+
+The camera is where you are free to add maths the Transform functions don't do. The first one is the view matrix, and there are two ways to build it.
+
+| | `lookAt(pos, pos + Forward(t), Up(t))` | Inverse of the rigid transform |
+|---|---|---|
+| Idea | Let GLM build the view from position, target, up | `view = BasisChange * transpose(mat3(R)) * translate(-pos)` |
+| Handles axis conversion | Yes, automatically | No: you supply `BasisChange` yourself |
+| Cost | A few normalises and cross products | Cheaper (a transpose, no cross products) |
+| Respects roll | Yes, when `Up(t)` is passed | Yes |
+| Recommended | **Start here** | Optimise later, with tests against `lookAt` |
+
+**The gotcha with the second approach.** Your engine's local axes are right = +X, forward = +Y, up = +Z. OpenGL's view space looks down **-Z** with +Y up. The inverse of the camera's own matrix puts the camera at the origin but leaves the engine's axes in place, so it needs one constant change-of-basis matrix. Its rows are:
+
+```
+row 0 = ( 1,  0,  0)    view x = engine right
+row 1 = ( 0,  0,  1)    view y = engine up
+row 2 = ( 0, -1,  0)    view z = -(engine forward)
+```
+
+Check it: engine forward `(0,1,0)` maps to `(0,0,-1)`, which is GL's look direction. `lookAt` does this conversion for you, which is why it's the safe first choice.
+
+Two more rules for camera-only functions:
+- Use `position` and `Rotation(t)` only. Assert `scale == (1,1,1)` for cameras.
+- Cross-check any hand-built view matrix against `lookAt` in a test, within epsilon.
+
+### 10.7 SDL3 input notes (confirm names against your SDL3 version)
+
+- `SDL_SetWindowRelativeMouseMode(window, true)` locks and hides the cursor and gives raw deltas.
+- In `SDL_EVENT_MOUSE_MOTION`, **add** `motion.xrel` and `motion.yrel` into `lookX` and `lookY`, since several events can arrive in one frame. Reset to 0 after applying.
+- Keys: poll `SDL_GetKeyboardState(nullptr)` once per frame and index it by `SDL_SCANCODE_W` and so on to build `move`.
+- Clamp `dt` (for example to 0.1 s) so a long stall, like a breakpoint, doesn't fling the camera across the map.
+
+### 10.8 Controller tests
+
+| Setup | Expected |
+|---|---|
+| yaw 0, `move = (0,1,0)`, `dt = 1`, speed 1 | position `(0, 1, 0)` |
+| same, yaw 90 degrees | position `(-1, 0, 0)` |
+| `move = (1,1,0)` | distance travelled is `speed * dt`, not 1.41 times that |
+| huge `lookY` | pitch stops at exactly +/- `maxPitch` |
+| positive `lookX` | yaw decreases |
+| camera at yaw 40, pitch 20, position `(3,-2,5)` | hand-built view matrix equals `lookAt` within epsilon |
+| view matrix applied to the camera position | gives the origin |
+| view matrix applied to `position + Forward(t)` | gives `(0, 0, -1)` |
+
+### 10.9 References
+
+- **LearnOpenGL**, "Camera" chapter: yaw and pitch from mouse input, the pitch clamp, and `lookAt`.
+- **Glenn Fiedler, "Fix Your Timestep"**: why movement scales by `dt`.
+- **SDL3 wiki**: relative mouse mode and keyboard state.
+- **Real-Time Rendering**, the "Transforms" chapter: view transform as the inverse of the camera's rigid transform.

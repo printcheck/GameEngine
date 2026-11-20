@@ -4,18 +4,14 @@
 
 namespace Eng {
 namespace TR {
-inline constexpr mat4 ID{1.0f};
-// constexpr if Eng::vec3's constructor allows it, otherwise inline const
-inline constexpr vec3 kLocalRight{1.0f, 0.0f,
-                                  0.0f};  // A: ( 1, 0, 0)   B: (0,-1, 0)
-inline constexpr vec3 kLocalForward{0.0f, 1.0f,
-                                    0.0f};  // A: ( 0, 1, 0)   B: (1, 0, 0)
-inline constexpr vec3 kLocalUp{0.0f, 0.0f,
-                               1.0f};  //    ,mp\kjm( 0, 0, 1) in both
+inline constexpr mat4 ID{1.0f};// constexpr if Eng::vec3's constructor allows it, otherwise inline const
+inline constexpr vec3 kLocalRight{1.0f, 0.0f, 0.0f};  // A: ( 1, 0, 0)   B: (0,-1, 0)
+inline constexpr vec3 kLocalForward{0.0f, 1.0f,0.0f};  // A: ( 0, 1, 0)   B: (1, 0, 0)
+inline constexpr vec3 kLocalUp{0.0f, 0.0f, 1.0f};  //    ( 0, 0, 1) in both
 
-}  // namespace TR
-
-Eng::vec3 Eng::ToVec(Axis axis) {
+}  
+vec3 ToVec(Axis axis) 
+{
   switch (axis) {
     case Axis::Right: {
       return Eng::TR::kLocalRight;
@@ -34,7 +30,7 @@ mat4 MakeRotation(float radians, Axis axis) {
   return glm::rotate(TR::ID, radians, ToVec(axis));
 }
 
-mat4 Eng::Translation(const Transform& transform) 
+mat4 Translation(const Transform& transform) 
 {
   return glm::translate(TR::ID, transform.position);
   // FINISH ASSERT    assert(transform.position == ec3{0, 0, 0}
