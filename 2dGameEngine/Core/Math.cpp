@@ -37,6 +37,7 @@ mat4 Translation(const Transform& transform)
 }
 
 mat4 Rotation(const Transform& transform) {
+
   float pitch = transform.rotation.x;
   float yaw = transform.rotation.y;
   float roll = transform.rotation.z;

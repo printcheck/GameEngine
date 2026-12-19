@@ -2,12 +2,15 @@
 #include<Core/Math.hpp>
 
  Camera3D::Camera3D( Viewport& viewport,  Transform& transform)
-   : m_viewport(viewport), m_transform(transform), m_aspect(viewport.aspect()) {}
+    : m_viewport(viewport),
+      m_transform(transform),
+      m_aspect(viewport.aspect()) {}
+
 
 Eng::mat4 Camera3D::ProjectionMatrix() const
 {
    return glm::perspectiveRH_ZO(fovY, m_viewport.aspect(), zNear, zFar);
- }
+}
 
 
 

@@ -8,14 +8,18 @@
 
 
 
-void Engine::start() {m_running = m_GfxDevice.Create();
-  return;
-} 
+
+Engine::Engine()
+    : m_gfxDevice(Eng::CreateRenderDevice(Eng::RenderBackend::OpenGL)),
+      m_renderer(*m_gfxDevice.get()) {};
+
+void Engine::start() {
+  m_running = m_gfxDevice && m_gfxDevice->Setup();
+}
 
 void Engine::update() {
   while (m_running) {
-    m_GfxDevice.BeginFrame();
-    m_GfxDevice.EndFrame();
+    m_renderer.Update();
   }
 }
 

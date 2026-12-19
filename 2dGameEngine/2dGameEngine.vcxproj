@@ -71,10 +71,10 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <LinkIncremental>false</LinkIncremental>
+    <LinkIncremental>true</LinkIncremental>
     <IncludePath>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\;C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;$(IncludePath)</IncludePath>
     <RunCodeAnalysis>true</RunCodeAnalysis>
-    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+    <EnableMicrosoftCodeAnalysis>true</EnableMicrosoftCodeAnalysis>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <IncludePath>C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\;C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;$(IncludePath)</IncludePath>
@@ -163,17 +163,48 @@
     <ClCompile Include="Engine\Engine.cpp" />
     <ClCompile Include="Engine\Platform\Context.cpp" />
     <ClCompile Include="Engine\Platform\Window.cpp" />
-    <ClCompile Include="Engine\Renderer\GpuResources\Buffer\Buffer.cpp" />
+    <ClCompile Include="Engine\Renderer\Backends\OpenGL\GlBuffer.cpp" />
     <ClCompile Include="Engine\Camera\camera3d\Camera3D.cpp" />
-    <ClInclude Include="Engine\Renderer\GpuResources\Camera\CameraUniform.h" />
-    <ClCompile Include="Engine\Renderer\GpuResources\Shader\Shader.cpp" />
-    <ClCompile Include="Engine\Renderer\GpuResources\Texture\Texture.cpp" />
+    <ClInclude Include="Core\ResourcePool.h" />
+    <ClInclude Include="Engine\Renderer\Backends\OpenGL\HelperFunctions.cpp" />
+    <ClInclude Include="Engine\Renderer\DeviceAssets\Camera\CameraUniform.h" />
+    <ClCompile Include="Engine\Renderer\DeviceAssets\GFXResource\ResourceManger.cpp" />
+    <ClCompile Include="Engine\Renderer\Backends\OpenGL\GlMesh.cpp" />
+    <ClCompile Include="Engine\Renderer\Backends\OpenGL\GlShader.cpp" />
+    <ClCompile Include="Engine\Renderer\Backends\OpenGL\GLTexture.cpp" />
+    <ClCompile Include="Engine\Renderer\Renderer.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Engine\Platform\ConfigSetup.cpp" />
-    <ClCompile Include="Engine\Renderer\Device\GfxDevice.cpp">
+    <ClCompile Include="Engine\Renderer\Backends\RenderBackend.cpp" />
+    <ClCompile Include="Engine\Renderer\Backends\OpenGL\GLDevice.cpp">
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Dev\c++\Projects\Engine\2dGameEngine\2dGameEngine\Engine;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <ClInclude Include="Engine\Renderer\DeviceAssets\GFXResource\ResourceHandle.h" />
+    <ClInclude Include="Engine\Renderer\DeviceAssets\GpuResource.h" />
+    <ClInclude Include="Engine\Renderer\Backends\OpenGL\GlMesh.h" />
+    <ClInclude Include="Engine\Renderer\DeviceAssets\Material\material.h" />
+    <ClInclude Include="Engine\Renderer\DeviceAssets\Mesh\Mesh.h" />
+    <ClInclude Include="Engine\Renderer\DeviceAssets\Pipeline\Pipeline.h" />
+    <ClInclude Include="Engine\Renderer\Backends\OpenGL\GlShader.h" />
+    <ClInclude Include="Engine\Renderer\Backends\OpenGL\GLTexture.h" />
+    <ClInclude Include="Engine\Renderer\DeviceAssets\VertexAttribute\AttributeDescriptionSets.h" />
+    <ClInclude Include="Engine\AssetDescriptions.h" />
+    <ClInclude Include="Engine\Renderer\Backends\OpenGL\GLDevice.h" />
+    <ClInclude Include="Engine\Renderer\Backends\RenderBackend.h" />
+    <ClInclude Include="Engine\Renderer\Types\RenderingTypes.h" />
+    <ClInclude Include="Engine\Renderer\Backends\OpenGL\GlTypes.h" />
+    <ClInclude Include="Engine\Renderer\Renderer.h" />
+    <ClInclude Include="Engine\Scene\AssetManager\Assets\AssetBase.h" />
+    <ClInclude Include="Engine\Scene\AssetManager\Assets\MaterialData.h" />
+    <ClInclude Include="Engine\Scene\AssetManager\Assets\MeshAsset.h" />
+    <ClInclude Include="Engine\Scene\AssetManager\Assets\ShaderAsset.h" />
+    <ClInclude Include="Engine\Scene\AssetManager\Assets\TextureAsset.h" />
+    <ClInclude Include="Engine\Scene\AssetManager\AssetLoader\assetMetadataFile.h" />
+    <ClInclude Include="Engine\Scene\AssetManager\AssetLoader\AssetParser.h" />
+    <ClInclude Include="utilities\EngTypes.h" />
+    <ClInclude Include="utilities\FreeArray.h" />
+    <ClInclude Include="utilities\pool.h" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Core\Math.hpp" />
@@ -181,23 +212,23 @@
     <ClInclude Include="Engine\Event\InputEvent.h" />
     <ClInclude Include="Engine\Platform\Context.h" />
     <ClInclude Include="Engine\Platform\Window.h" />
-    <ClInclude Include="Engine\Renderer\GpuResources\Buffer\Buffer.h" />
-    <ClInclude Include="Engine\Renderer\GpuResources\Buffer\BufferDesc.h" />
+    <ClInclude Include="Engine\Renderer\DeviceAssets\Buffer\Buffer.h" />
+    <ClInclude Include="Engine\Renderer\Backends\OpenGL\GlBuffer.h" />
     <ClInclude Include="Engine\Camera\Camera2D.h" />
     <ClInclude Include="Engine\Camera\camera3d\Camera3D.h" />
-    <ClInclude Include="Engine\Renderer\GpuResources\ResourceHandles.h" />
-    <ClInclude Include="Engine\Renderer\GpuResources\Shader\Shader.h" />
-    <ClInclude Include="Engine\Renderer\GpuResources\Shader\ShaderDesc.h" />
-    <ClInclude Include="Engine\Renderer\GpuResources\Texture\Texture.h" />
-    <ClInclude Include="Engine\Renderer\GpuResources\VertexAtribute\Vertexdesc.h" />
+    <ClInclude Include="Engine\Scene\AssetManager\ResourceHandles.h" />
+    <ClInclude Include="Engine\Renderer\DeviceAssets\Shader\Shader.h" />
+    <ClInclude Include="Engine\Renderer\DeviceAssets\Texture\Texture.h" />
+    <ClInclude Include="Engine\Renderer\DeviceAssets\VertexAttribute\Vertexdesc.h" />
     <ClInclude Include="Engine\Platform\ConfigSetup.h" />
     <ClInclude Include="Engine\Engine.h" />
-    <ClInclude Include="Engine\Renderer\Device\GfxDevice.h" />
+    <ClInclude Include="Engine\Renderer\Backends\GfxDevice.h" />
     <ClInclude Include="Engine\Renderer\Device\Viewport\Viewport.h" />
     <ClInclude Include="Engine\Scene\Transform.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\..\..\..\VulkanSDK\1.4.357.0\Bin\SDL3d.dll" />
+    <None Include="Engine\Renderer\DeviceAssets\Texture\NEXT_STEPS.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

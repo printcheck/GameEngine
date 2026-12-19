@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-#include "../2dGameEngine/Engine/Renderer/GpuResources/Texture/Texture.h"
+#include "../2dGameEngine/Engine/Renderer/DeviceAssets/Texture/Texture.h"
 
 
 
@@ -211,10 +211,10 @@ static void RunTests() {
 // ---------------------------------------------------------------------------
 // Stage 2: visual test image
 // ---------------------------------------------------------------------------
-static std::vector<uint8_t> MakeCheckerboard(uint32_t size, uint32_t cell) {
+static std::vector<uint8_t> MakeCheckerboard(Eng::U32 size, Eng::U32 cell) {
   std::vector<uint8_t> px(size * size * 4);
-  for (uint32_t y = 0; y < size; ++y) {
-    for (uint32_t x = 0; x < size; ++x) {
+  for (Eng::U32 y = 0; y < size; ++y) {
+    for (Eng::U32 x = 0; x < size; ++x) {
       const bool on = ((x / cell) + (y / cell)) % 2 == 0;
       uint8_t* p = &px[(y * size + x) * 4];
       p[0] = on ? 240 : 30;  // R
@@ -238,16 +238,7 @@ static bool InitGL() {
   // glad1. For glad2 use:
   //   gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress)
   // SDL3 returns SDL_FunctionPointer, so the cast is required either way.
-  if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
-    std::fprintf(stderr, "Failed to load OpenGL functions\n");
-    return false;
-  }
-  if (!GLAD_GL_VERSION_4_5) {
-    std::fprintf(stderr, "OpenGL 4.5 is required (DSA)\n");
-    return false;
-  }
-  return true;
-}
+ 
 
 int main(int, char**) {
   if (!SDL_Init(SDL_INIT_VIDEO)) {  // SDL3: returns true on success

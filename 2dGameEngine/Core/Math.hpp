@@ -64,7 +64,6 @@ vec3 ToVec(Axis axis);  // returns kLocalRight / kLocalForward / kLocalUp
 
 mat4 MakeRotation(float radians,Axis axis);  // glm::rotate on an identity matrix
 
-
 mat4 Translation(const Transform& transform);
 
 mat4 Rotation(const Transform& transform);

@@ -16,8 +16,8 @@ struct MouseXY
   int y;
 };
 
-struct WindowEvent {
+/*struct WindowEvent {
   bool active;
   std::optional<;
   
-};
+};*/
